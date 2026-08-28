@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExchoCraft — Minecraft Survival Server</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg: #0b0f0c;
+    --bg-2: #0f1512;
+    --panel: #121a15;
+    --line: #22301f;
+    --green: #6ee06e;
+    --green-deep: #2f8f4e;
+    --green-dim: #1f5c33;
+    --ink: #e8f2e6;
+    --ink-dim: #93a596;
+    --dirt: #7a5230;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection{ background: var(--green); color: #06120a; }
+
+  /* pixel scanline texture */
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(110,224,110,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,224,110,0.025) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events:none;
+    z-index: 1;
+  }
+
+  .pixel{ font-family: 'Press Start 2P', monospace; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* NAV */
+  header{
+    position: fixed; top:0; left:0; right:0;
+    z-index: 100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 40px;
+    background: linear-gradient(to bottom, rgba(11,15,12,0.95), rgba(11,15,12,0.7));
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-size: 14px; letter-spacing: 1px;
+  }
+  .logo-block{
+    width: 22px; height:22px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-deep) 60%, var(--green-dim) 100%);
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.15);
+  }
+  nav ul{ display:flex; gap: 32px; list-style:none; }
+  nav a{
+    font-size: 13px; color: var(--ink-dim);
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+    position:relative;
+  }
+  nav a:hover{ color: var(--green); }
+  nav a::after{
+    content:""; position:absolute; left:0; bottom:-6px;
+    width:0; height:2px; background: var(--green);
+    transition: width 0.25s;
+  }
+  nav a:hover::after{ width:100%; }
+
+  /* HERO */
+  .hero{
+    position: relative;
+    min-height: 100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding: 140px 24px 100px;
+    overflow:hidden;
+  }
+
+  /* terrain silhouette signature element */
+  .terrain{
+    position:absolute; bottom:0; left:0; width:100%;
+    height: 220px;
+    z-index:0;
+    opacity: 0.9;
+  }
+  .terrain svg{ width:100%; height:100%; display:block; }
+
+  .hero-content{ position:relative; z-index:2; }
+
+  .eyebrow{
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+    display:inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--green-dim);
+    background: rgba(46,143,78,0.08);
+  }
+
+  h1.title{
+    font-size: clamp(38px, 7vw, 84px);
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 22px;
+    color: var(--ink);
+  }
+  h1.title span{
+    color: var(--green);
+    text-shadow: 0 0 24px rgba(110,224,110,0.35);
+  }
+
+  .subtitle{
+    font-size: 17px;
+    color: var(--ink-dim);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .ip-box{
+    display:inline-flex; align-items:center; gap:0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .ip-box .label{
+    font-size: 10px; color: var(--ink-dim);
+    padding: 0 16px;
+    letter-spacing: 1px;
+  }
+  .ip-value{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: var(--green);
+    padding: 18px 20px;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    background: rgba(110,224,110,0.04);
+  }
+  .copy-btn{
+    padding: 18px 20px;
+    font-size: 12px;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    cursor:pointer;
+    font-family: inherit;
+    transition: background 0.2s, color 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .copy-btn:hover{ background: var(--green); color: #06120a; }
+  .copy-btn:focus-visible, nav a:focus-visible, .cta:focus-visible{
+    outline: 2px solid var(--green); outline-offset: 3px;
+  }
+
+  .cta-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top: 8px;}
+  .cta{
+    padding: 14px 28px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--green-dim);
+    transition: all 0.2s;
+    cursor:pointer;
+  }
+  .cta.primary{
+    background: var(--green);
+    color: #06120a;
+    font-weight: 600;
+    border-color: var(--green);
+  }
+  .cta.primary:hover{ background: transparent; color: var(--green); }
+  .cta.ghost{ color: var(--ink-dim); }
+  .cta.ghost:hover{ color: var(--green); border-color: var(--green); }
+
+  /* SECTIONS */
+  section{ position:relative; z-index:2; padding: 120px 24px; }
+  .section-inner{ max-width: 1080px; margin:0 auto; }
+
+  .section-head{ margin-bottom: 56px; text-align:center; }
+  .section-eyebrow{
+    font-size: 10px; color: var(--green); letter-spacing: 3px; margin-bottom: 14px;
+  }
+  .section-title{ font-size: clamp(28px, 4vw, 42px); }
+
+  #features{ background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .card{
+    background: var(--bg);
+    padding: 36px 28px;
+    transition: background 0.25s;
+  }
+  .card:hover{ background: var(--panel); }
+  .card-icon{
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--green-deep), var(--green-dim));
+    margin-bottom: 20px;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 16px;
+    box-shadow: inset -2px -2px 0 rgba(0,0,0,0.35), inset 2px 2px 0 rgba(255,255,255,0.12);
+  }
+  .card h3{ font-size: 16px; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .card p{ font-size: 13.5px; color: var(--ink-dim); line-height: 1.6; }
+
+  /* ABOUT */
+  .about-wrap{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items:center;
+  }
+  .about-text p{
+    font-size: 15px; color: var(--ink-dim); line-height: 1.85; margin-bottom: 18px;
+  }
+  .about-visual{
+    aspect-ratio: 1/1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    position: relative;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .about-visual .stack{
+    display:grid; grid-template-columns: repeat(4,1fr); gap: 6px;
+  }
+  .players-duo{
+    display:flex; align-items:flex-end; justify-content:center; gap: 18px;
+  }
+  .p-body{
+    image-rendering: pixelated;
+    height: 220px; width:auto;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.5));
+  }
+  .p-left{ transform: translateY(4px); }
+  .p-right{ transform: translateY(-4px); }
+  .voxel{
+    width: 34px; height:34px;
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,0.3), inset 3px 3px 0 rgba(255,255,255,0.12);
+  }
+  .v1{ background: var(--green); } .v2{ background: var(--green-deep); }
+  .v3{ background: var(--dirt); } .v4{ background: var(--green-dim); }
+  .v5{ background: #3b4a3b; } .v6{ background: var(--green); }
+  .v7{ background: var(--dirt); } .v8{ background: var(--green-deep); }
+
+  /* TEAM */
+  #team{ background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .team-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .team-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 36px 28px;
+    text-align:center;
+    transition: transform 0.25s, border-color 0.25s;
+  }
+  .team-card:hover{ transform: translateY(-4px); border-color: var(--green-dim); }
+  .avatar{
+    width: 64px; height:64px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-deep) 100%);
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.35), inset 4px 4px 0 rgba(255,255,255,0.15);
+    overflow: hidden;
+  }
+  .avatar img{
+    width: 100%; height: 100%; display:block;
+    image-rendering: pixelated;
+  }
+  .team-card h4{ font-size: 15px; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .team-role{
+    font-size: 10px; color: var(--green); letter-spacing: 2px;
+  }
+
+  /* DISCORD CTA */
+  #discord{
+    text-align:center;
+  }
+  .discord-panel{
+    max-width: 640px; margin:0 auto;
+    padding: 64px 40px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .discord-panel h2{ font-size: clamp(24px,3.5vw,34px); margin-bottom: 16px; }
+  .discord-panel p{ color: var(--ink-dim); margin-bottom: 32px; font-size: 14px; }
+
+  footer{
+    padding: 32px 24px;
+    text-align:center;
+    font-size: 12px;
+    color: var(--ink-dim);
+    border-top: 1px solid var(--line);
+    position:relative; z-index:2;
+  }
+
+  @media (max-width: 800px){
+    header{ padding: 14px 20px; }
+    nav ul{ gap: 16px; }
+    nav a{ font-size: 11px; }
+    .about-wrap{ grid-template-columns: 1fr; }
+    .ip-box{ flex-wrap: wrap; justify-content:center; }
+    .ip-value{ border-left:none; border-right:none; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-block"></div>
+    <span class="pixel" style="font-size:11px;">EXCHOCRAFT</span>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#discord">Discord</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="eyebrow pixel">MINECRAFT SURVIVAL SERVER</span>
+    <h1 class="title">Exch<span>o</span>Craft</h1>
+    <p class="subtitle">Join our Minecraft community, explore the world, build your base, make friends and create your own survival adventure. Your journey starts here.</p>
+
+    <div class="ip-box">
+      <span class="label pixel">SERVER IP</span>
+      <span class="ip-value" id="ipValue">exchocraft.playsmp.lol</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyIP()">COPY</button>
+    </div>
+
+    <div class="cta-row">
+      <a href="https://discord.gg/T5J8QG8THz" class="cta primary" target="_blank" rel="noopener">Join Discord</a>
+      <a href="#features" class="cta ghost">See Features</a>
+    </div>
+  </div>
+
+  <div class="terrain" aria-hidden="true">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <polygon points="0,220 0,140 60,120 140,150 220,90 300,130 380,80 460,120 540,70 620,110 700,60 780,100 860,50 940,95 1020,60 1100,110 1180,70 1260,120 1340,90 1440,130 1440,220"
+        fill="#132419" stroke="none"/>
+      <polygon points="0,220 0,180 80,160 160,190 240,150 320,180 400,140 480,175 560,150 640,180 720,145 800,175 880,150 960,185 1040,155 1120,190 1200,160 1280,190 1360,165 1440,190 1440,220"
+        fill="#0d1a11" stroke="none"/>
+    </svg>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow pixel">WHAT'S INSIDE</div>
+      <h2 class="section-title">Server Features</h2>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">⛏</div>
+        <h3>Survival</h3>
+        <p>Explore, build and create your own adventure across a fresh, lasting world.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚔</div>
+        <h3>PvP</h3>
+        <p>Battle other players and prove your skills in the wild.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💰</div>
+        <h3>Economy</h3>
+        <p>Earn money, trade with others and build your own empire.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎁</div>
+        <h3>Crates</h3>
+        <p>Open crates and discover exciting rewards along the way.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏆</div>
+        <h3>Events</h3>
+        <p>Take part in community events and seasonal challenges.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌍</div>
+        <h3>Community</h3>
+        <p>Meet new friends and build something together, block by block.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-inner about-wrap">
+    <div class="about-text">
+      <div class="section-eyebrow pixel">ABOUT THE SERVER</div>
+      <h2 class="section-title" style="margin-bottom:24px;">Welcome to ExchoCraft</h2>
+      <p>Join our Minecraft community, explore the world, build your base, make friends and create your own survival adventure.</p>
+      <p>Your journey starts here — whether you're mining deep underground, battling other players, or just building a home with friends.</p>
+      <a href="https://discord.gg/T5J8QG8THz" class="cta primary" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px;">Join the Community</a>
+    </div>
+    <div class="about-visual">
+      <div class="players-duo">
+        <img src="https://mc-heads.net/body/Steve/right/150" alt="Player" class="p-body p-left">
+        <img src="https://mc-heads.net/body/Alex/left/150" alt="Player" class="p-body p-right">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-eyebrow pixel">THE PEOPLE BEHIND IT</div>
+      <h2 class="section-title">ExchoCraft Team</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="avatar"><img src="https://mc-heads.net/avatar/ExchoMC/128" alt="ExchoMC avatar"></div>
+        <h4>ExchoMC</h4>
+        <div class="team-role pixel">OWNER</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="discord">
+  <div class="section-inner">
+    <div class="discord-panel">
+      <h2>Join Our Community</h2>
+      <p>Join the official ExchoCraft Discord and stay updated with server news, events and announcements.</p>
+      <a href="https://discord.gg/T5J8QG8THz" class="cta primary" target="_blank" rel="noopener">Join Discord</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ExchoCraft. All rights reserved. &nbsp;|&nbsp; exchocraft.playsmp.lol</p>
+</footer>
+
+<script>
+function copyIP(){
+  const ip = document.getElementById('ipValue').innerText;
+  navigator.clipboard.writeText(ip).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const original = btn.innerText;
+    btn.innerText = 'COPIED!';
+    setTimeout(() => { btn.innerText = original; }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
